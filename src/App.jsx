@@ -58,7 +58,7 @@ export default function EstimationForm({ onPreview }) {
 
   const listenFor = (field, callback) => {
     setActiveVoiceField(field);
-    startListening("hi-IN", (translated, raw) => {
+    startListening("en-IN", (translated, raw) => {
       callback(translated, raw);
       setActiveVoiceField(null);
     });
@@ -100,11 +100,13 @@ export default function EstimationForm({ onPreview }) {
 
   const speakSummary = () => {
     const text = `Estimation for ${clientName || "client"}. Total ${items.length} items. Grand total ${totalAmount} rupees. Pricing: ${pricingMode === "sqft" ? `${sqftRate} rupees per square feet` : pricingMode === "kg" ? `${kgRate} rupees per kg` : "custom pricing"}. With yellow primer finishing.`;
-    speak(text, "hi-IN");
+    speak(text, "en-IN");
   };
 
   const handlePreview = () => {
-    onPreview({
+    console.log("Preview clicked");
+    console.log(onPreview);
+    onPreview?.({
       clientName,
       clientPhone,
       workDesc,
@@ -122,20 +124,20 @@ export default function EstimationForm({ onPreview }) {
       {/* Client Info */}
       <div className="card-glass rounded-2xl p-5 space-y-3">
         <h2 className="font-bold text-white text-lg flex items-center gap-2">
-          <span>👤</span> Client Details / ग्राहक जानकारी
+          <span>👤</span> Client Details
         </h2>
 
         <div className="space-y-3">
           <div className="relative">
             <label className="text-steel-300 text-xs font-semibold uppercase tracking-wide">
-              Client Name / नाम
+              Client Name
             </label>
             <div className="flex gap-2 mt-1">
               <input
                 type="text"
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
-                placeholder="ग्राहक का नाम"
+                placeholder="Enter Client Name"
                 className="flex-1 bg-steel-800 border border-steel-600 rounded-xl px-3 py-2.5 text-white placeholder-steel-500 text-sm"
               />
               <button
@@ -154,7 +156,7 @@ export default function EstimationForm({ onPreview }) {
 
           <div>
             <label className="text-steel-300 text-xs font-semibold uppercase tracking-wide">
-              WhatsApp Number / मोबाइल
+              WhatsApp Number
             </label>
             <input
               type="tel"
@@ -167,7 +169,7 @@ export default function EstimationForm({ onPreview }) {
 
           <div>
             <label className="text-steel-300 text-xs font-semibold uppercase tracking-wide">
-              Work Description / काम का विवरण
+              Work Description
             </label>
             <div className="flex gap-2 mt-1">
               <input
@@ -196,7 +198,7 @@ export default function EstimationForm({ onPreview }) {
       {/* Quick Add Buttons */}
       <div className="card-glass rounded-2xl p-4">
         <h2 className="font-bold text-white text-sm mb-3 flex items-center gap-2">
-          <span>⚡</span> Quick Add / जल्दी जोड़ें
+          <span>⚡</span> Quick Add
         </h2>
         <div className="flex flex-wrap gap-2">
           {QUICK_ITEMS.map((item) => (
@@ -215,7 +217,7 @@ export default function EstimationForm({ onPreview }) {
       <div className="card-glass rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-white text-lg flex items-center gap-2">
-            <span>🔧</span> Items / सामग्री
+            <span>🔧</span> Items
           </h2>
           <button
             onClick={() => addItem()}
@@ -245,7 +247,7 @@ export default function EstimationForm({ onPreview }) {
             {/* Description with mic */}
             <div>
               <label className="text-steel-400 text-xs uppercase tracking-wide">
-                Description / विवरण
+                Description
               </label>
               <div className="flex gap-2 mt-1">
                 <input
@@ -278,7 +280,7 @@ export default function EstimationForm({ onPreview }) {
             {/* Size */}
             <div>
               <label className="text-steel-400 text-xs uppercase tracking-wide">
-                Size / साइज़
+                Size
               </label>
               <div className="flex gap-2 mt-1">
                 <input
@@ -308,7 +310,7 @@ export default function EstimationForm({ onPreview }) {
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-steel-400 text-xs uppercase tracking-wide">
-                  Qty / संख्या
+                  Qty
                 </label>
                 <input
                   type="number"
@@ -334,7 +336,7 @@ export default function EstimationForm({ onPreview }) {
               </div>
               <div>
                 <label className="text-steel-400 text-xs uppercase tracking-wide">
-                  Rate ₹ / दर
+                  Rate ₹
                 </label>
                 <input
                   type="number"
@@ -363,7 +365,7 @@ export default function EstimationForm({ onPreview }) {
         {/* Total */}
         {totalAmount > 0 && (
           <div className="flex items-center justify-between bg-gradient-to-r from-flame-600 to-flame-500 rounded-xl p-4">
-            <span className="text-white font-bold text-lg">Total / कुल</span>
+            <span className="text-white font-bold text-lg">Total </span>
             <span className="text-white font-bold text-2xl">
               ₹{totalAmount.toLocaleString("en-IN")}
             </span>
@@ -374,7 +376,7 @@ export default function EstimationForm({ onPreview }) {
       {/* Pricing Mode */}
       <div className="card-glass rounded-2xl p-5 space-y-3">
         <h2 className="font-bold text-white text-lg flex items-center gap-2">
-          <span>💰</span> Pricing Mode / मूल्य प्रकार
+          <span>💰</span> Pricing Mode
         </h2>
         <div className="grid grid-cols-3 gap-2">
           {[
@@ -400,9 +402,7 @@ export default function EstimationForm({ onPreview }) {
 
         {pricingMode === "sqft" && (
           <div className="bg-steel-800 rounded-xl p-3">
-            <label className="text-steel-400 text-xs">
-              Rate per SQ.FT (₹) / प्रति वर्ग फुट दर
-            </label>
+            <label className="text-steel-400 text-xs">Rate per SQ.FT (₹)</label>
             <input
               type="number"
               value={sqftRate}
@@ -416,9 +416,7 @@ export default function EstimationForm({ onPreview }) {
         )}
         {pricingMode === "kg" && (
           <div className="bg-steel-800 rounded-xl p-3">
-            <label className="text-steel-400 text-xs">
-              Rate per KG (₹) / प्रति किलो दर
-            </label>
+            <label className="text-steel-400 text-xs">Rate per KG (₹)</label>
             <input
               type="number"
               value={kgRate}
@@ -435,7 +433,7 @@ export default function EstimationForm({ onPreview }) {
       {/* Notes with mic */}
       <div className="card-glass rounded-2xl p-5 space-y-3">
         <h2 className="font-bold text-white text-lg flex items-center gap-2">
-          <span>📝</span> Notes / नोट्स
+          <span>📝</span> Notes
         </h2>
         <div className="flex gap-2">
           <textarea
@@ -474,7 +472,6 @@ export default function EstimationForm({ onPreview }) {
         >
           <Volume2 size={20} className="text-gold-400" />
           <span>
-            सुनो
             <br />
             <span className="text-xs font-normal text-steel-300">
               Hear Summary
@@ -489,9 +486,7 @@ export default function EstimationForm({ onPreview }) {
           <span>
             Preview
             <br />
-            <span className="text-xs font-normal text-orange-200">
-              देखो & भेजो
-            </span>
+            <span className="text-xs font-normal text-orange-200"></span>
           </span>
         </button>
       </div>
