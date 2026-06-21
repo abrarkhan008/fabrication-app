@@ -9,6 +9,8 @@ import {
   FileText,
   RefreshCw,
 } from "lucide-react";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 import { useSpeech } from "./hooks/useSpeech";
 import MicButton from "./MicButton";
 
@@ -103,20 +105,144 @@ export default function EstimationForm({ onPreview }) {
     speak(text, "en-IN");
   };
 
-  const handlePreview = () => {
-    console.log("Preview clicked");
-    console.log(onPreview);
-    onPreview?.({
-      clientName,
-      clientPhone,
-      workDesc,
-      items,
-      notes,
-      pricingMode,
-      sqftRate,
-      kgRate,
-      totalAmount,
+  // const handlePreview = () => {
+  //   console.log("Preview clicked");
+  //   console.log(onPreview);
+  //   onPreview?.({
+  //     clientName,
+  //     clientPhone,
+  //     workDesc,
+  //     items,
+  //     notes,
+  //     pricingMode,
+  //     sqftRate,
+  //     kgRate,
+  //     totalAmount,
+  //   });
+  // };
+  const handlePreview = async () => {
+    const doc = new jsPDF("p", "mm", "a4");
+
+    // Company Name
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(22);
+    doc.text("AW FABRICATION", 105, 15, { align: "center" });
+
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "normal");
+
+    doc.text("Mobile : 9876543210", 105, 22, {
+      align: "center",
     });
+
+    doc.text("Bangalore", 105, 28, {
+      align: "center",
+    });
+
+    doc.line(10, 33, 200, 33);
+
+    doc.setFont("helvetica", "bold");
+    doc.text("ESTIMATION", 105, 42, {
+      align: "center",
+    });
+
+    doc.setFont("helvetica", "normal");
+
+    doc.text(`Client : ${clientName}`, 10, 55);
+    doc.text(`Phone : ${clientPhone}`, 10, 63);
+    doc.text(`Work : ${workDesc}`, 10, 71);
+
+    doc.line(10, 78, 200, 78);
+
+    // let y = 88;
+
+    // doc.setFont("helvetica", "bold");
+
+    // doc.text("Description", 10, y);
+    // doc.text("Size", 80, y);
+    // doc.text("Qty", 120, y);
+    // doc.text("Rate", 145, y);
+    // doc.text("Amount", 175, y);
+
+    // y += 8;
+
+    doc.setFont("helvetica", "normal");
+
+    autoTable(doc, {
+      startY: 85,
+      head: [["Description", "Size", "Qty", "Rate", "Amount"]],
+      body: items.map((item) => [
+        item.description,
+        item.size,
+        item.qty,
+        item.rate,
+        item.amount,
+      ]),
+      theme: "grid",
+      styles: {
+        fontSize: 10,
+        cellPadding: 3,
+        halign: "center",
+        valign: "middle",
+      },
+      headStyles: {
+        fillColor: [40, 40, 40],
+        textColor: 255,
+        fontStyle: "bold",
+      },
+      columnStyles: {
+        0: { halign: "left", cellWidth: 60 },
+        1: { cellWidth: 40 },
+        2: { cellWidth: 20 },
+        3: { cellWidth: 30 },
+        4: { cellWidth: 30 },
+      },
+    });
+
+    // Get Y position after the table
+    let y = doc.lastAutoTable.finalY + 10;
+
+    // Line
+    doc.line(10, y, 200, y);
+
+    y += 8;
+
+    // Total
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(15);
+    doc.text(`TOTAL : ₹${totalAmount}`, 140, y);
+
+    y += 12;
+
+    // Notes
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "normal");
+    doc.text("Notes:", 10, y);
+
+    y += 6;
+    doc.text(notes || "With Material + Primer Included", 10, y);
+
+    y += 15;
+
+    // Thank You
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.text("Thank You!", 105, y, { align: "center" });
+
+    const blob = doc.output("blob");
+
+    const file = new File([blob], "Estimation.pdf", {
+      type: "application/pdf",
+    });
+
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: "Estimation",
+      });
+    } else {
+      window.open(URL.createObjectURL(blob));
+    }
   };
 
   return (
