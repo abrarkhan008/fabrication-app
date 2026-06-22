@@ -17,13 +17,9 @@ import MicButton from "./MicButton";
 const INITIAL_ITEM = {
   description: "",
   size: "",
-  qty: "",
-  unit: "Nos",
-  rate: "",
-  amount: "",
 };
 
-const UNIT_OPTIONS = ["Nos", "KG", "SQ.FT", "RFT", "SET", "LOT"];
+
 
 const QUICK_ITEMS = [
   {
@@ -51,10 +47,13 @@ export default function EstimationForm({ onPreview }) {
   const [clientPhone, setClientPhone] = useState("");
   const [workDesc, setWorkDesc] = useState("");
   const [items, setItems] = useState([{ ...INITIAL_ITEM }]);
+  const [showSecondTable, setShowSecondTable] = useState(false);
+
+const [secondItems, setSecondItems] = useState([{ ...INITIAL_ITEM }]);
   const [notes, setNotes] = useState("");
-  const [pricingMode, setPricingMode] = useState("sqft"); // 'sqft' | 'kg' | 'custom'
-  const [sqftRate, setSqftRate] = useState("220");
-  const [kgRate, setKgRate] = useState("130");
+  // const [pricingMode, setPricingMode] = useState("sqft"); // 'sqft' | 'kg' | 'custom'
+  // const [sqftRate, setSqftRate] = useState("220");
+  // const [kgRate, setKgRate] = useState("130");
   const [activeVoiceField, setActiveVoiceField] = useState(null);
   const { isListening, startListening, stopListening, speak } = useSpeech();
 
@@ -71,15 +70,15 @@ export default function EstimationForm({ onPreview }) {
       const next = [...prev];
       next[idx] = { ...next[idx], [key]: value };
       // Auto-calculate amount if rate and qty present
-      if (
-        (key === "rate" || key === "qty") &&
-        next[idx].rate &&
-        next[idx].qty
-      ) {
-        next[idx].amount = (
-          parseFloat(next[idx].rate) * parseFloat(next[idx].qty)
-        ).toFixed(0);
-      }
+      // if (
+      //   (key === "rate" || key === "qty") &&
+      //   next[idx].rate &&
+      //   next[idx].qty
+      // ) {
+      //   next[idx].amount = (
+      //     parseFloat(next[idx].rate) * parseFloat(next[idx].qty)
+      //   ).toFixed(0);
+      // }
       return next;
     });
   };
@@ -94,14 +93,29 @@ export default function EstimationForm({ onPreview }) {
   const removeItem = (idx) => {
     setItems((prev) => prev.filter((_, i) => i !== idx));
   };
+  const updateSecondItem = (idx, key, value) => {
+  setSecondItems((prev) => {
+    const next = [...prev];
+    next[idx] = { ...next[idx], [key]: value };
+    return next;
+  });
+};
 
-  const totalAmount = items.reduce(
-    (sum, it) => sum + (parseFloat(it.amount) || 0),
-    0,
-  );
+const addSecondItem = (template = null) => {
+  setSecondItems((prev) => [
+    ...prev,
+    template ? { ...INITIAL_ITEM, ...template } : { ...INITIAL_ITEM },
+  ]);
+};
+
+const removeSecondItem = (idx) => {
+  setSecondItems((prev) => prev.filter((_, i) => i !== idx));
+};
+
+ 
 
   const speakSummary = () => {
-    const text = `Estimation for ${clientName || "client"}. Total ${items.length} items. Grand total ${totalAmount} rupees. Pricing: ${pricingMode === "sqft" ? `${sqftRate} rupees per square feet` : pricingMode === "kg" ? `${kgRate} rupees per kg` : "custom pricing"}. With yellow primer finishing.`;
+   const text = `Estimation for ${clientName}`;
     speak(text, "en-IN");
   };
 
@@ -122,35 +136,75 @@ export default function EstimationForm({ onPreview }) {
   // };
   const handlePreview = async () => {
     const doc = new jsPDF("p", "mm", "a4");
+    function drawHeader(y = 10) {
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.setTextColor(180, 0, 0);
+
+  // Left
+  doc.text("Prop : Irfan", 10, y);
+
+  // Right
+  doc.text("Cell : 9846519576", 200, y, { align: "right" });
+
+  // Company Name
+  doc.setFontSize(24);
+  doc.text("A.W FABRICATION WORKS", 105, y + 12, {
+    align: "center",
+  });
+
+  doc.setDrawColor(0);
+  // doc.line(10, y + 18, 200, y + 18);
+}
 
     // Company Name
+    // doc.setFont("helvetica", "bold");
+    // doc.setFontSize(22);
+    // doc.text("AW FABRICATION", 105, 15, { align: "center" });
+
+    // doc.setFontSize(11);
+    // doc.setFont("helvetica", "normal");
+
+    // doc.text("Mobile : 9876543210", 105, 22, {
+    //   align: "center",
+    // });
+
+    // doc.text("Bangalore", 105, 28, {
+    //   align: "center",
+    // });
+
+    // doc.line(10, 33, 200, 33);
+    // Left side
+   
+doc.setFont("times", "bold");
+doc.setFontSize(11);
+doc.setTextColor(180,0,0);
+
+doc.text("Prop : Irfan",10,10);
+
+// Right side
+doc.text("Cell : 9845311576",200,10,{align:"right"});
+
+// Company Name
+doc.setFontSize(28);
+doc.text("A.W FABRICATION WORKS",105,22,{
+  align:"center"
+});
+
+// Black line
+doc.setDrawColor(0);
+doc.line(10,28,200,28);
+
+    // doc.setFont("helvetica", "bold");
+    // doc.text("ESTIMATION", 105, 42, {
+    //   align: "center",
+    // });
+
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(22);
-    doc.text("AW FABRICATION", 105, 15, { align: "center" });
+doc.setFontSize(11);
+doc.setTextColor(0,0,0);
 
-    doc.setFontSize(11);
-    doc.setFont("helvetica", "normal");
-
-    doc.text("Mobile : 9876543210", 105, 22, {
-      align: "center",
-    });
-
-    doc.text("Bangalore", 105, 28, {
-      align: "center",
-    });
-
-    doc.line(10, 33, 200, 33);
-
-    doc.setFont("helvetica", "bold");
-    doc.text("ESTIMATION", 105, 42, {
-      align: "center",
-    });
-
-    doc.setFont("helvetica", "normal");
-
-    doc.text(`Client : ${clientName}`, 10, 55);
-    doc.text(`Phone : ${clientPhone}`, 10, 63);
-    doc.text(`Work : ${workDesc}`, 10, 71);
+doc.text(`WORK : ${workDesc}`, 10, 40);
 
     doc.line(10, 78, 200, 78);
 
@@ -169,58 +223,101 @@ export default function EstimationForm({ onPreview }) {
     doc.setFont("helvetica", "normal");
 
     autoTable(doc, {
-      startY: 85,
-      head: [["Description", "Size", "Qty", "Rate", "Amount"]],
-      body: items.map((item) => [
-        item.description,
-        item.size,
-        item.qty,
-        item.rate,
-        item.amount,
-      ]),
+startY:48,
+    head: [["SL NO", "DESCRIPTION", "SIZE"]],
+     body: items.map((item, index) => [
+  index + 1,
+  item.description,
+  item.size,
+]),
       theme: "grid",
-      styles: {
-        fontSize: 10,
-        cellPadding: 3,
-        halign: "center",
-        valign: "middle",
-      },
-      headStyles: {
-        fillColor: [40, 40, 40],
-        textColor: 255,
-        fontStyle: "bold",
-      },
-      columnStyles: {
-        0: { halign: "left", cellWidth: 60 },
-        1: { cellWidth: 40 },
-        2: { cellWidth: 20 },
-        3: { cellWidth: 30 },
-        4: { cellWidth: 30 },
-      },
+      // styles: {
+      //   fontSize: 10,
+      //   cellPadding: 3,
+      //   halign: "center",
+      //   valign: "middle",
+      // },
+    headStyles: {
+  fillColor: [255, 255, 255], // White
+  textColor: [0, 0, 0],       // Black
+  lineColor: [0, 0, 0],
+  lineWidth: 0.2,
+  fontStyle: "bold",
+},
+
+styles: {
+  fontSize: 10,
+  cellPadding: 2,
+  textColor: [0, 0, 0],
+  lineColor: [0, 0, 0],
+  lineWidth: 0.2,
+},
+      columnStyles:{
+0:{cellWidth:20},
+1:{cellWidth:100},
+2:{cellWidth:70},
+},
     });
 
     // Get Y position after the table
     let y = doc.lastAutoTable.finalY + 10;
+    if (showSecondTable) {
+
+autoTable(doc, {
+  startY: y,
+
+  head: [["SL NO", "DESCRIPTION", "SIZE"]],
+
+  body: secondItems.map((item, index) => [
+    index + 1,
+    item.description,
+    item.size,
+  ]),
+
+  theme: "grid",
+
+  headStyles: {
+    fillColor: [255,255,255],
+    textColor: [0,0,0],
+    lineColor:[0,0,0],
+    lineWidth:0.2
+  },
+
+  styles:{
+    textColor:[0,0,0],
+    lineColor:[0,0,0],
+    lineWidth:0.2
+  }
+
+});
+
+y = doc.lastAutoTable.finalY + 10;
+
+}
+    
 
     // Line
     doc.line(10, y, 200, y);
 
-    y += 8;
+ 
 
     // Total
     doc.setFont("helvetica", "bold");
     doc.setFontSize(15);
-    doc.text(`TOTAL : ₹${totalAmount}`, 140, y);
+    // doc.text(`TOTAL : ₹${totalAmount}`, 140, y);
 
     y += 12;
 
     // Notes
-    doc.setFontSize(11);
-    doc.setFont("helvetica", "normal");
-    doc.text("Notes:", 10, y);
+   doc.setFont("helvetica","bold");
+doc.setFontSize(11);
+doc.setTextColor(0,0,0);
+doc.text("Notes:",10,y);
 
     y += 6;
-    doc.text(notes || "With Material + Primer Included", 10, y);
+    doc.setFont("helvetica","normal");
+doc.setTextColor(0,0,0);
+doc.text(notes || "With Material + Primer Included",10,y);
 
     y += 15;
 
@@ -254,7 +351,7 @@ export default function EstimationForm({ onPreview }) {
         </h2>
 
         <div className="space-y-3">
-          <div className="relative">
+          {/* <div className="relative">
             <label className="text-steel-300 text-xs font-semibold uppercase tracking-wide">
               Client Name
             </label>
@@ -291,7 +388,7 @@ export default function EstimationForm({ onPreview }) {
               placeholder="91XXXXXXXXXX"
               className="w-full mt-1 bg-steel-800 border border-steel-600 rounded-xl px-3 py-2.5 text-white placeholder-steel-500 text-sm"
             />
-          </div>
+          </div> */}
 
           <div>
             <label className="text-steel-300 text-xs font-semibold uppercase tracking-wide">
@@ -433,7 +530,7 @@ export default function EstimationForm({ onPreview }) {
             </div>
 
             {/* Qty, Unit, Rate, Amount */}
-            <div className="grid grid-cols-2 gap-2">
+            {/* <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-steel-400 text-xs uppercase tracking-wide">
                   Qty
@@ -484,22 +581,15 @@ export default function EstimationForm({ onPreview }) {
                   className="w-full mt-1 bg-steel-700 border border-steel-500 rounded-lg px-3 py-2 text-gold-400 font-bold placeholder-steel-500 text-sm"
                 />
               </div>
-            </div>
+            </div> */}
           </div>
         ))}
 
         {/* Total */}
-        {totalAmount > 0 && (
-          <div className="flex items-center justify-between bg-gradient-to-r from-flame-600 to-flame-500 rounded-xl p-4">
-            <span className="text-white font-bold text-lg">Total </span>
-            <span className="text-white font-bold text-2xl">
-              ₹{totalAmount.toLocaleString("en-IN")}
-            </span>
-          </div>
-        )}
+       
       </div>
 
-      {/* Pricing Mode */}
+      {/* Pricing Mode
       <div className="card-glass rounded-2xl p-5 space-y-3">
         <h2 className="font-bold text-white text-lg flex items-center gap-2">
           <span>💰</span> Pricing Mode
@@ -554,7 +644,7 @@ export default function EstimationForm({ onPreview }) {
             </div>
           </div>
         )}
-      </div>
+      </div> */}
 
       {/* Notes with mic */}
       <div className="card-glass rounded-2xl p-5 space-y-3">
@@ -590,8 +680,77 @@ export default function EstimationForm({ onPreview }) {
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="grid grid-cols-2 gap-3">
+    {/* Second Table Button */}
+
+<button
+  onClick={() => setShowSecondTable(!showSecondTable)}
+  
+  className="w-full bg-blue-600 text-white py-3 rounded-xl mb-3"
+>
+  {showSecondTable ? "Remove Second Table" : "Add Second Table"}
+</button>
+{showSecondTable && (
+<div className="card-glass rounded-2xl p-5 space-y-4">
+
+<div className="flex items-center justify-between">
+<h2 className="font-bold text-white text-lg">
+Second Table
+</h2>
+
+<button
+onClick={() => addSecondItem()}
+className="flex items-center gap-2 px-3 py-2 btn-flame rounded-xl text-white"
+>
+<Plus size={16}/>
+Add Item
+</button>
+
+</div>
+
+{secondItems.map((item,idx)=>(
+<div
+key={idx}
+className="bg-steel-800 rounded-xl p-4 space-y-3 border border-steel-600"
+>
+
+<div className="flex justify-between">
+<span className="text-white">
+Item {idx+1}
+</span>
+
+<button
+onClick={()=>removeSecondItem(idx)}
+className="text-red-500"
+>
+<Trash2 size={16}/>
+</button>
+
+</div>
+
+<input
+type="text"
+placeholder="Description"
+value={item.description}
+onChange={(e)=>updateSecondItem(idx,"description",e.target.value)}
+className="w-full bg-steel-700 rounded-lg p-2 text-white"
+/>
+
+<input
+type="text"
+placeholder="Size"
+value={item.size}
+onChange={(e)=>updateSecondItem(idx,"size",e.target.value)}
+className="w-full bg-steel-700 rounded-lg p-2 text-white"
+/>
+
+</div>
+))}
+
+</div>
+)}
+
+{/* Action Buttons */}
+<div className="grid grid-cols-2 gap-3">
         <button
           onClick={speakSummary}
           className="flex items-center justify-center gap-2 bg-steel-700 border border-steel-500 py-4 rounded-2xl text-white font-bold"
